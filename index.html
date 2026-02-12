@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMINARY — 摄影作品集</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #181818;
+    --border: #2a2a2a;
+    --accent: #c8a96e;
+    --accent2: #e8d5b0;
+    --text: #f0ebe3;
+    --text-muted: #7a7570;
+    --text-dim: #4a4540;
+    --sidebar-w: 360px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ——— HEADER ——— */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px;
+    height: 64px;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    color: var(--accent2);
+  }
+  .logo span { color: var(--accent); }
+  nav { display: flex; gap: 32px; align-items: center; }
+  nav a {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  nav a:hover, nav a.active { color: var(--accent); }
+
+  /* ——— HERO UPLOAD ZONE ——— */
+  .main { padding-top: 64px; }
+
+  .upload-zone {
+    margin: 48px 40px 0;
+    border: 1px dashed var(--border);
+    border-radius: 2px;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-zone::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(200,169,110,0.04) 0%, transparent 70%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .upload-zone:hover { border-color: var(--accent); }
+  .upload-zone:hover::before { opacity: 1; }
+  .upload-zone.drag-over { border-color: var(--accent); background: rgba(200,169,110,0.06); }
+
+  .upload-icon {
+    width: 48px; height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+    font-size: 20px;
+    transition: all 0.3s;
+  }
+  .upload-zone:hover .upload-icon { border-color: var(--accent); transform: translateY(-2px); }
+
+  .upload-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; font-weight: 300;
+    letter-spacing: 0.1em;
+    color: var(--text);
+  }
+  .upload-sub {
+    font-size: 10px; letter-spacing: 0.15em;
+    color: var(--text-muted); text-transform: uppercase;
+  }
+  .format-badges { display: flex; gap: 8px; margin-top: 4px; }
+  .badge {
+    font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 1px;
+  }
+  input[type="file"] { display: none; }
+
+  /* ——— TOOLBAR ——— */
+  .toolbar {
+    padding: 24px 40px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px;
+  }
+  .toolbar-left { display: flex; align-items: center; gap: 16px; }
+  .photo-count {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .photo-count span { color: var(--accent); }
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 1px;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus-within { border-color: var(--accent); }
+  .search-box input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Mono', monospace;
+    font-size: 11px; width: 180px;
+  }
+  .search-box input::placeholder { color: var(--text-dim); }
+  .search-icon { color: var(--text-dim); font-size: 12px; }
+  .view-toggle { display: flex; gap: 4px; }
+  .view-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--text-dim); padding: 8px 12px;
+    cursor: pointer; font-size: 12px;
+    transition: all 0.2s; border-radius: 1px;
+  }
+  .view-btn.active, .view-btn:hover {
+    border-color: var(--accent); color: var(--accent);
+  }
+  .sort-select {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text-muted); padding: 8px 12px;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.1em; cursor: pointer;
+    border-radius: 1px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .sort-select:focus { border-color: var(--accent); }
+
+  /* ——— GALLERY GRID ——— */
+  .gallery {
+    padding: 24px 40px 80px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    transition: all 0.3s;
+  }
+  .gallery.list-view {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .photo-card {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.3s;
+    animation: fadeUp 0.4s both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .photo-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .photo-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+  .photo-thumb {
+    width: 100%; aspect-ratio: 3/2;
+    object-fit: cover;
+    display: block;
+    background: var(--surface2);
+    transition: transform 0.5s;
+  }
+  .photo-card:hover .photo-thumb { transform: scale(1.03); }
+  .gallery.list-view .photo-thumb { aspect-ratio: 16/6; }
+
+  .photo-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .photo-card:hover .photo-overlay { opacity: 1; }
+
+  .photo-actions {
+    position: absolute; top: 10px; right: 10px;
+    display: flex; gap: 6px;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .photo-card:hover .photo-actions { opacity: 1; }
+  .action-btn {
+    width: 32px; height: 32px;
+    background: rgba(10,10,10,0.8);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text); border-radius: 1px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 12px;
+    transition: all 0.2s;
+    backdrop-filter: blur(8px);
+  }
+  .action-btn:hover { background: var(--accent); border-color: var(--accent); color: #000; }
+
+  .photo-info {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .photo-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px; font-weight: 300;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+  .photo-meta {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .photo-format {
+    padding: 2px 6px; border: 1px solid var(--border);
+    border-radius: 1px; color: var(--accent);
+    border-color: rgba(200,169,110,0.3);
+  }
+
+  /* ——— EMPTY STATE ——— */
+  .empty-state {
+    grid-column: 1/-1;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 80px 40px; gap: 16px;
+    color: var(--text-dim);
+  }
+  .empty-icon { font-size: 48px; opacity: 0.3; }
+  .empty-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 300;
+    color: var(--text-muted);
+  }
+  .empty-sub { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; }
+
+  /* ——— SIDEBAR ——— */
+  .sidebar-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.5);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+    backdrop-filter: blur(4px);
+  }
+  .sidebar-overlay.open { opacity: 1; pointer-events: all; }
+
+  .sidebar {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 201;
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  .sidebar-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0;
+    background: var(--surface);
+    z-index: 1;
+  }
+  .sidebar-title {
+    font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .sidebar-close {
+    width: 32px; height: 32px;
+    background: none; border: 1px solid var(--border);
+    color: var(--text-muted); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; border-radius: 1px;
+    transition: all 0.2s;
+  }
+  .sidebar-close:hover { border-color: var(--accent); color: var(--accent); }
+
+  .sidebar-image {
+    width: 100%; aspect-ratio: 3/2;
+    object-fit: cover;
+    display: block;
+    background: var(--surface2);
+  }
+
+  .sidebar-body { padding: 24px; flex: 1; }
+
+  .sidebar-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px; font-weight: 300; font-style: italic;
+    letter-spacing: 0.03em;
+    color: var(--text); margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .sidebar-format-row {
+    display: flex; gap: 8px; margin-bottom: 24px;
+  }
+  .tag {
+    font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 1px;
+    border: 1px solid rgba(200,169,110,0.3);
+    color: var(--accent);
+  }
+  .tag.dim { border-color: var(--border); color: var(--text-dim); }
+
+  .info-section { margin-bottom: 24px; }
+  .info-section-title {
+    font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--text-dim); margin-bottom: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .info-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(42,42,42,0.5);
+  }
+  .info-label {
+    font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .info-value {
+    font-size: 11px; color: var(--text-muted);
+    text-align: right; max-width: 60%;
+    word-break: break-all;
+  }
+  .info-value.accent { color: var(--accent); }
+
+  .sidebar-actions { padding: 0 24px 24px; display: flex; flex-direction: column; gap: 8px; }
+  .btn-primary {
+    background: var(--accent); color: #0a0a0a;
+    border: none; padding: 12px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer; border-radius: 1px;
+    transition: all 0.2s; display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-secondary {
+    background: none; border: 1px solid var(--border);
+    color: var(--text-muted); padding: 10px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer; border-radius: 1px;
+    transition: all 0.2s; display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger {
+    background: none; border: 1px solid rgba(180,60,60,0.3);
+    color: rgba(180,60,60,0.6); padding: 10px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer; border-radius: 1px;
+    transition: all 0.2s; display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+  }
+  .btn-danger:hover { border-color: rgba(220,80,80,0.6); color: rgba(220,80,80,0.9); }
+
+  /* ——— SHARE MODAL ——— */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    backdrop-filter: blur(8px);
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 32px; width: 400px;
+    transform: scale(0.95); transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 300; margin-bottom: 20px;
+    color: var(--text);
+  }
+  .share-link-box {
+    display: flex; gap: 8px; margin-bottom: 20px;
+  }
+  .share-link-input {
+    flex: 1; background: var(--surface2);
+    border: 1px solid var(--border); color: var(--text-muted);
+    padding: 10px 12px; font-family: 'DM Mono', monospace;
+    font-size: 11px; border-radius: 1px; outline: none;
+  }
+  .share-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .share-option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; border: 1px solid var(--border);
+    border-radius: 1px; cursor: pointer; transition: all 0.2s;
+  }
+  .share-option:hover { border-color: var(--accent); }
+  .share-option-icon {
+    width: 32px; height: 32px;
+    background: var(--surface2); border-radius: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .share-option-text { font-size: 11px; letter-spacing: 0.05em; color: var(--text-muted); }
+  .share-option-text strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 2px; }
+  .modal-close-btn {
+    width: 100%; background: none; border: 1px solid var(--border);
+    color: var(--text-muted); padding: 10px;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer; border-radius: 1px; transition: all 0.2s;
+  }
+  .modal-close-btn:hover { border-color: var(--border); color: var(--text); }
+
+  /* ——— TOAST ——— */
+  .toast {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--accent); color: #0a0a0a;
+    padding: 10px 24px; border-radius: 1px;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    opacity: 0; transition: all 0.3s; z-index: 999;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ——— RAW BADGE ——— */
+  .raw-thumb-placeholder {
+    width: 100%; aspect-ratio: 3/2;
+    background: linear-gradient(135deg, var(--surface2) 0%, #1a1a1a 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 8px;
+  }
+  .raw-thumb-placeholder .raw-label {
+    font-size: 28px; font-weight: 300; letter-spacing: 0.2em;
+    color: var(--border); font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+  }
+  .raw-thumb-placeholder .raw-sub {
+    font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">LUM<span>I</span>NARY</div>
+  <nav>
+    <a class="active" onclick="setView('all')">全部</a>
+    <a onclick="setView('jpg')">JPG</a>
+    <a onclick="setView('png')">PNG</a>
+    <a onclick="setView('raw')">RAW</a>
+  </nav>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div class="upload-btn" onclick="document.getElementById('fileInput').click()" style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;padding:8px 16px;border:1px solid var(--accent);color:var(--accent);cursor:pointer;border-radius:1px;transition:all 0.2s" onmouseover="this.style.background='var(--accent)';this.style.color='#000'" onmouseout="this.style.background='none';this.style.color='var(--accent)'">+ 上传</div>
+  </div>
+</header>
+
+<main class="main">
+  <!-- Upload Zone -->
+  <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+    <div class="upload-icon">↑</div>
+    <div class="upload-title">拖拽或点击上传摄影作品</div>
+    <div class="upload-sub">支持多文件同时上传</div>
+    <div class="format-badges">
+      <span class="badge">JPG</span>
+      <span class="badge">JPEG</span>
+      <span class="badge">PNG</span>
+      <span class="badge">RAW</span>
+      <span class="badge">CR2</span>
+      <span class="badge">CR3</span>
+      <span class="badge">NEF</span>
+      <span class="badge">ARW</span>
+    </div>
+  </div>
+  <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.raw,.cr2,.cr3,.nef,.arw,.dng,.orf,.rw2">
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="photo-count">共 <span id="countDisplay">0</span> 张作品</div>
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input type="text" placeholder="搜索作品名称..." id="searchInput" oninput="filterPhotos()">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <select class="sort-select" onchange="sortPhotos(this.value)">
+        <option value="date-desc">最新上传</option>
+        <option value="date-asc">最早上传</option>
+        <option value="name-asc">名称 A-Z</option>
+        <option value="size-desc">文件大小</option>
+      </select>
+      <div class="view-toggle">
+        <button class="view-btn active" id="gridBtn" onclick="setLayoutView('grid')">⊞</button>
+        <button class="view-btn" id="listBtn" onclick="setLayoutView('list')">☰</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gallery -->
+  <div class="gallery" id="gallery">
+    <div class="empty-state">
+      <div class="empty-icon">⬚</div>
+      <div class="empty-text">还没有作品</div>
+      <div class="empty-sub">上传你的第一张摄影作品</div>
+    </div>
+  </div>
+</main>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">作品详情</div>
+    <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+  </div>
+  <div id="sidebarImageContainer"></div>
+  <div class="sidebar-body" id="sidebarBody"></div>
+  <div class="sidebar-actions" id="sidebarActions"></div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal">
+    <div class="modal-title">分享作品</div>
+    <div class="share-link-box">
+      <input class="share-link-input" id="shareLinkInput" readonly value="https://luminary.app/p/abc123">
+      <button class="btn-primary" style="padding:10px 14px;min-width:60px" onclick="copyShareLink()">复制</button>
+    </div>
+    <div class="share-options">
+      <div class="share-option" onclick="shareToWechat()">
+        <div class="share-option-icon">💬</div>
+        <div class="share-option-text">
+          <strong>微信</strong>复制链接后分享给好友
+        </div>
+      </div>
+      <div class="share-option" onclick="shareDownload()">
+        <div class="share-option-icon">⬇</div>
+        <div class="share-option-text">
+          <strong>下载原图</strong>保存到本地设备
+        </div>
+      </div>
+      <div class="share-option" onclick="shareEmbed()">
+        <div class="share-option-icon">&lt;/&gt;</div>
+        <div class="share-option-text">
+          <strong>嵌入代码</strong>在其他网页中展示
+        </div>
+      </div>
+    </div>
+    <button class="modal-close-btn" onclick="closeShareModal()">关 闭</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+let photos = [];
+let currentFilter = 'all';
+let currentLayout = 'grid';
+let currentSort = 'date-desc';
+let selectedPhoto = null;
+
+// ——— FILE UPLOAD ———
+const fileInput = document.getElementById('fileInput');
+const uploadZone = document.getElementById('uploadZone');
+
+fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+uploadZone.addEventListener('dragover', (e) => {
+  e.preventDefault(); uploadZone.classList.add('drag-over');
+});
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', (e) => {
+  e.preventDefault(); uploadZone.classList.remove('drag-over');
+  handleFiles(e.dataTransfer.files);
+});
+
+function handleFiles(files) {
+  const supported = /\.(jpg|jpeg|png|raw|cr2|cr3|nef|arw|dng|orf|rw2)$/i;
+  Array.from(files).forEach((file, i) => {
+    if (!supported.test(file.name)) { showToast(`⚠ ${file.name} 格式不支持`); return; }
+    const isRaw = /\.(raw|cr2|cr3|nef|arw|dng|orf|rw2)$/i.test(file.name);
+    const ext = file.name.split('.').pop().toUpperCase();
+    const reader = new FileReader();
+
+    const photo = {
+      id: Date.now() + i,
+      name: file.name.replace(/\.[^/.]+$/, ''),
+      fullName: file.name,
+      ext, isRaw,
+      size: file.size,
+      type: isRaw ? 'raw' : ext.toLowerCase() === 'jpg' || ext.toLowerCase() === 'jpeg' ? 'jpg' : 'png',
+      date: new Date(),
+      width: null, height: null,
+      src: null,
+      file,
+    };
+
+    if (!isRaw) {
+      reader.onload = (e) => {
+        photo.src = e.target.result;
+        const img = new Image();
+        img.onload = () => { photo.width = img.width; photo.height = img.height; };
+        img.src = e.target.result;
+        addPhoto(photo);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      addPhoto(photo);
+    }
+  });
+}
+
+function addPhoto(photo) {
+  photos.unshift(photo);
+  renderGallery();
+  showToast(`✓ ${photo.fullName} 上传成功`);
+}
+
+// ——— RENDERING ———
+function renderGallery() {
+  const gallery = document.getElementById('gallery');
+  document.getElementById('countDisplay').textContent = photos.length;
+  let filtered = photos.filter(p => {
+    const matchFilter = currentFilter === 'all' || p.type === currentFilter;
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const matchSearch = !search || p.name.toLowerCase().includes(search);
+    return matchFilter && matchSearch;
+  });
+
+  filtered = sortList(filtered);
+
+  if (filtered.length === 0) {
+    gallery.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">⬚</div>
+      <div class="empty-text">${photos.length === 0 ? '还没有作品' : '没有符合条件的作品'}</div>
+      <div class="empty-sub">${photos.length === 0 ? '上传你的第一张摄影作品' : '尝试更改筛选或搜索条件'}</div>
+    </div>`;
+    return;
+  }
+
+  gallery.innerHTML = filtered.map((p, i) => `
+    <div class="photo-card ${selectedPhoto?.id === p.id ? 'active' : ''}"
+         style="animation-delay:${i * 0.04}s"
+         onclick="openSidebar(${p.id})">
+      ${p.isRaw ? `
+        <div class="raw-thumb-placeholder">
+          <div class="raw-label">RAW</div>
+          <div class="raw-sub">${p.ext} · ${p.fullName}</div>
+        </div>
+      ` : `<img class="photo-thumb" src="${p.src}" alt="${p.name}" loading="lazy">`}
+      <div class="photo-overlay"></div>
+      <div class="photo-actions">
+        <div class="action-btn" title="分享" onclick="event.stopPropagation();sharePhoto(${p.id})">⬆</div>
+        <div class="action-btn" title="下载" onclick="event.stopPropagation();downloadPhoto(${p.id})">↓</div>
+        <div class="action-btn" title="删除" onclick="event.stopPropagation();deletePhoto(${p.id})">✕</div>
+      </div>
+      <div class="photo-info">
+        <div class="photo-name">${p.name}</div>
+        <div class="photo-meta">
+          <span class="photo-format">${p.ext}</span>
+          <span>${formatSize(p.size)}</span>
+          <span>${formatDate(p.date)}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function sortList(list) {
+  return [...list].sort((a, b) => {
+    if (currentSort === 'date-desc') return b.date - a.date;
+    if (currentSort === 'date-asc') return a.date - b.date;
+    if (currentSort === 'name-asc') return a.name.localeCompare(b.name);
+    if (currentSort === 'size-desc') return b.size - a.size;
+    return 0;
+  });
+}
+
+// ——— SIDEBAR ———
+function openSidebar(id) {
+  const p = photos.find(x => x.id === id);
+  if (!p) return;
+  selectedPhoto = p;
+
+  document.getElementById('sidebarImageContainer').innerHTML = p.isRaw
+    ? `<div class="raw-thumb-placeholder" style="aspect-ratio:3/2;width:100%">
+        <div class="raw-label" style="font-size:48px">RAW</div>
+        <div class="raw-sub">${p.ext} Format</div>
+       </div>`
+    : `<img class="sidebar-image" src="${p.src}" alt="${p.name}">`;
+
+  document.getElementById('sidebarBody').innerHTML = `
+    <div class="sidebar-name">${p.name}</div>
+    <div class="sidebar-format-row">
+      <span class="tag">${p.ext}</span>
+      ${p.isRaw ? '<span class="tag">RAW 原始文件</span>' : ''}
+      ${p.width ? `<span class="tag dim">${p.width} × ${p.height}</span>` : ''}
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-title">文件信息</div>
+      <div class="info-row">
+        <span class="info-label">文件名</span>
+        <span class="info-value">${p.fullName}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">格式</span>
+        <span class="info-value accent">${p.ext}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">文件大小</span>
+        <span class="info-value">${formatSize(p.size)}</span>
+      </div>
+      ${p.width ? `<div class="info-row">
+        <span class="info-label">分辨率</span>
+        <span class="info-value">${p.width} × ${p.height} px</span>
+      </div>` : ''}
+      <div class="info-row">
+        <span class="info-label">上传时间</span>
+        <span class="info-value">${formatDateTime(p.date)}</span>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-section-title">存储信息</div>
+      <div class="info-row">
+        <span class="info-label">文件 ID</span>
+        <span class="info-value">#${String(p.id).slice(-6)}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">类型</span>
+        <span class="info-value">${p.isRaw ? '原始格式 (RAW)' : '图片文件'}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">状态</span>
+        <span class="info-value accent">已上传</span>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('sidebarActions').innerHTML = `
+    <button class="btn-primary" onclick="sharePhoto(${p.id})">⬆ &nbsp;分享作品</button>
+    <button class="btn-secondary" onclick="downloadPhoto(${p.id})">↓ &nbsp;下载原图</button>
+    <button class="btn-danger" onclick="deletePhoto(${p.id})">✕ &nbsp;删除作品</button>
+  `;
+
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('open');
+  renderGallery();
+}
+
+function closeSidebar() {
+  selectedPhoto = null;
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+  renderGallery();
+}
+
+// ——— SHARE ———
+function sharePhoto(id) {
+  const p = photos.find(x => x.id === id);
+  if (!p) return;
+  const fakeLink = `https://luminary.app/p/${btoa(p.name).slice(0,8)}`;
+  document.getElementById('shareLinkInput').value = fakeLink;
+  document.getElementById('shareModal').classList.add('open');
+}
+
+function closeShareModal() { document.getElementById('shareModal').classList.remove('open'); }
+
+function copyShareLink() {
+  const val = document.getElementById('shareLinkInput').value;
+  navigator.clipboard.writeText(val).catch(() => {});
+  showToast('✓ 链接已复制到剪贴板');
+  closeShareModal();
+}
+
+function shareToWechat() { copyShareLink(); }
+
+function shareDownload() {
+  if (selectedPhoto) downloadPhoto(selectedPhoto.id);
+  closeShareModal();
+}
+
+function shareEmbed() {
+  const embed = `<iframe src="${document.getElementById('shareLinkInput').value}/embed" width="600" height="400"></iframe>`;
+  navigator.clipboard.writeText(embed).catch(() => {});
+  showToast('✓ 嵌入代码已复制');
+  closeShareModal();
+}
+
+document.getElementById('shareModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeShareModal();
+});
+
+// ——— DOWNLOAD ———
+function downloadPhoto(id) {
+  const p = photos.find(x => x.id === id);
+  if (!p) return;
+  if (p.isRaw) { showToast('⬇ RAW 文件准备下载...'); }
+  const a = document.createElement('a');
+  if (p.src) { a.href = p.src; a.download = p.fullName; a.click(); }
+  else {
+    const url = URL.createObjectURL(p.file);
+    a.href = url; a.download = p.fullName; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  showToast(`⬇ 正在下载 ${p.fullName}`);
+}
+
+// ——— DELETE ———
+function deletePhoto(id) {
+  photos = photos.filter(x => x.id !== id);
+  if (selectedPhoto?.id === id) closeSidebar();
+  renderGallery();
+  showToast('已删除作品');
+}
+
+// ——— FILTER / SORT / VIEW ———
+function setView(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('nav a').forEach((a, i) => {
+    a.classList.toggle('active', ['all','jpg','png','raw'][i] === filter);
+  });
+  renderGallery();
+}
+
+function filterPhotos() { renderGallery(); }
+
+function sortPhotos(val) { currentSort = val; renderGallery(); }
+
+function setLayoutView(v) {
+  currentLayout = v;
+  const gallery = document.getElementById('gallery');
+  gallery.classList.toggle('list-view', v === 'list');
+  document.getElementById('gridBtn').classList.toggle('active', v === 'grid');
+  document.getElementById('listBtn').classList.toggle('active', v === 'list');
+}
+
+// ——— TOAST ———
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ——— HELPERS ———
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1024/1024).toFixed(1) + ' MB';
+}
+function formatDate(d) {
+  return `${d.getMonth()+1}/${d.getDate()}`;
+}
+function formatDateTime(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+</script>
+</body>
+</html>
